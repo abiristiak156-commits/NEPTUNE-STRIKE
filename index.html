@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>NEPTUNE-STRIKE | Coastal Radar & USV Patrol C2</title>
+<style>
+  body { background:#030c18; color:#e0f2fe; font-family:Consolas,monospace; padding:18px; }
+  header { display:flex; justify-content:space-between; border-bottom:1px solid #0284c7; padding-bottom:10px; margin-bottom:16px; flex-wrap:wrap; }
+  h1 { color:#38bdf8; font-size:1.35rem; margin:0; }
+  .grid { display:grid; grid-template-columns:1.3fr 1fr; gap:16px; }
+  @media(max-width:850px){ .grid{ grid-template-columns:1fr; } }
+  .card { background:#07172e; border:1px solid #0284c7; border-radius:8px; padding:14px; }
+  canvas { width:100%; height:330px; background:#02070f; border:1px solid #0284c7; border-radius:6px; }
+  button { background:#0284c7; color:#fff; border:none; padding:9px 13px; font-weight:bold; border-radius:5px; cursor:pointer; margin:10px 6px 0 0; }
+  button.warn { background:#e11d48; }
+  .box { background:#040f20; border-left:4px solid #38bdf8; padding:9px; margin-bottom:9px; font-size:0.84rem; }
+</style>
+</head>
+<body>
+<header>
+  <div><h1>NEPTUNE-STRIKE // COASTAL RADAR & USV C2</h1><small>OTH Radar, Satellite SAR, EEZ Guard, Channel Equalizer & USV Swarm</small></div>
+  <div style="text-align:right;color:#34d399;font-size:0.85rem;"><strong>Istiak Abir & Nusrat Jahan Orin</strong><br><small style="color:#94a3b8;">Department of ICE, BAUET</small></div>
+</header>
+<div class="grid">
+  <div class="card">
+    <canvas id="coastMap" width="560" height="330"></canvas>
+    <button onclick="runCoastal('STEALTH')">Scan Stealth Ship (OTH/SAR)</button>
+    <button class="warn" onclick="runCoastal('EEZ')">EEZ Intrusion & USV Intercept</button>
+  </div>
+  <div class="card">
+    <div class="box" id="m1"><strong>MODULE 1 (TRIDENT-C4I CORE):</strong> Coastal Command Online</div>
+    <div class="box" id="m7" style="border-color:#a855f7;"><strong>MODULES 7 & 13 (SAR + OTH RADAR):</strong> Horizon Sweep Active</div>
+    <div class="box" id="m12" style="border-color:#f43f5e;"><strong>MODULE 12 (BLUE-GUARD EEZ):</strong> 200 NM Perimeter Monitored</div>
+    <div class="box" id="m11" style="border-color:#34d399;"><strong>MODULE 11 (SONIC-WAVE EQ):</strong> Acoustic BER: 0.0033 (Equalized)</div>
+    <div class="box" id="m14" style="border-color:#fbbf24;"><strong>MODULE 14 (VORTEX-USV):</strong> Harbor Patrol Boats Ready</div>
+  </div>
+</div>
+<script>
+const c = document.getElementById('coastMap'), ctx = c.getContext('2d');
+function drawCoast(mode){
+  ctx.clearRect(0,0,560,330);
+  ctx.strokeStyle='#0c2d48'; ctx.setLineDash([6,6]);
+  ctx.beginPath(); ctx.arc(80,290,260,1.5*Math.PI,2*Math.PI); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle='#38bdf8'; ctx.fillRect(65,275,20,20); ctx.fillText('COASTAL RADAR HQ',40,312);
+  ctx.fillStyle='#fbbf24'; ctx.beginPath(); ctx.arc(140,230,7,0,Math.PI*2); ctx.fill(); ctx.fillText('VORTEX-USV-01',105,250);
+
+  if(mode==='STEALTH'){
+    ctx.fillStyle='#a855f7'; ctx.beginPath(); ctx.arc(380,95,8,0,Math.PI*2); ctx.fill();
+    ctx.fillText('STEALTH TARGET (RCS 2.4 dBsm)',315,80);
+  } else if(mode==='EEZ'){
+    ctx.fillStyle='#f43f5e'; ctx.beginPath(); ctx.arc(270,135,8,0,Math.PI*2); ctx.fill();
+    ctx.fillText('EEZ INTRUDER (112 NM)',220,120);
+    ctx.strokeStyle='#fbbf24'; ctx.lineWidth=2.5;
+    ctx.beginPath(); ctx.moveTo(140,230); ctx.lineTo(270,135); ctx.stroke();
+  }
+}
+function runCoastal(mode){
+  drawCoast(mode);
+  if(mode==='STEALTH'){
+    document.getElementById('m7').innerHTML = `<strong>MODULES 7 & 13 (SAR + OTH RADAR):</strong> <span style="color:#c084fc;">Stealth Vessel Locked!</span> Range: 145 NM`;
+    document.getElementById('m11').innerHTML = `<strong>MODULE 11 (SONIC-WAVE EQ):</strong> Salinity 36.5 ppt compensated -> Equalized BER: 0.00336`;
+  } else {
+    document.getElementById('m12').innerHTML = `<strong>MODULE 12 (BLUE-GUARD EEZ):</strong> <span style="color:#f43f5e;">EEZ BREACH!</span> Unauthorized vessel at 112.5 NM`;
+    document.getElementById('m14').innerHTML = `<strong>MODULE 14 (VORTEX-USV):</strong> Dispatched <strong>VORTEX-USV-ALPHA</strong> for autonomous intercept!`;
+  }
+}
+drawCoast(null);
+</script>
+</body>
+</html>
